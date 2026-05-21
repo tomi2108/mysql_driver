@@ -1,0 +1,155 @@
+#ifndef UTILS_PACKET_H_
+#define UTILS_PACKET_H_
+
+#include "buffer.h"
+#include <errno.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/socket.h>
+
+typedef enum {
+  HANDSHAKE,
+  STATUS,
+} packet_type;
+
+typedef struct {
+  t_buffer *buffer;
+} t_packet;
+
+/**
+ * @fn     packet_create
+ * @return The packet created or NULL if error ocurred
+ * @brief  Creates a packet without a type and with an empty buffer
+ */
+t_packet *packet_create();
+
+/**
+ * @fn     packet_destroy
+ * @param  packet The packet to destroy
+ * @brief  Destroys the given packet, freeing all memory
+ */
+void packet_destroy(t_packet *packet);
+
+/**
+ * @fn     packet_add
+ * @param  packet Packet to add to
+ * @param  data   Data to add to the packet's buffer
+ * @param  size   Size of the data in bytes
+ * @return 0 if adding was successful or -1 if error ocurred
+ * @brief  Adds the given data to the end of the packet's buffer
+ */
+int packet_add(t_packet *packet, void *data, size_t size);
+
+/**
+ * @fn    packet_read
+ * @param packet Packet to read from
+ * @param data   Stream to read to
+ * @param size   Size in bytes to write to the data stream from the packet
+ * @brief Reads from packets's buffer into data stream
+ */
+void packet_read(t_packet *packet, void *data, size_t size);
+
+/**
+ * @fn     packet_add_uint32
+ * @param  packet Packet to add to
+ * @param  data   Data to add to the packet's buffer
+ * @return 0 if adding was successful or -1 if error ocurred
+ * @brief  Adds the given data to the end of the packet's buffer
+ */
+int packet_add_uint32(t_packet *packet, uint32_t data);
+
+/**
+ * @fn     packet_add_uint16
+ * @param  packet Packet to add to
+ * @param  data   Data to add to the packet's buffer
+ * @return 0 if adding was successful or -1 if error ocurred
+ * @brief  Adds the given data to the end of the packet's buffer
+ */
+int packet_add_uint16(t_packet *packet, uint16_t data);
+
+/**
+ * @fn     packet_add_uint8
+ * @param  packet Packet to add to
+ * @param  data   Data to add to the packet's buffer
+ * @return 0 if adding was successful or -1 if error ocurred
+ * @brief  Adds the given data to the end of the packet's buffer
+ */
+int packet_add_uint8(t_packet *packet, uint8_t data);
+
+/**
+ * @fn     packet_add_string
+ * @param  packet Packet to add to
+ * @param  length Length of the string to add
+ * @param  string String to add to the end of the packet's buffer
+ * @return 0 if adding was successful or -1 if error ocurred
+ * @brief  Adds the given data to the end of the packet's buffer
+ */
+int packet_add_string(t_packet *packet, char *string);
+
+int packet_add_null_string(t_packet *packet, char *string);
+
+/*
+ * @fn    packet_read_uint32
+ * @param packet Packet to read from
+ * @return Read data
+ * @brief Reads from packets's buffer
+ */
+uint32_t packet_read_uint32(t_packet *packet);
+
+/*
+ * @fn    packet_read_uint16
+ * @param packet Packet to read from
+ * @return Read data
+ * @brief Reads from packets's buffer
+ */
+uint16_t packet_read_uint16(t_packet *packet);
+
+/*
+ * @fn    packet_read_uint8
+ * @param packet Packet to read from
+ * @return Read data
+ * @brief Reads from packets's buffer
+ */
+uint8_t packet_read_uint8(t_packet *packet);
+
+/*
+ * @fn    packet_read_string
+ * @param packet Packet to read from
+ * @return Read string
+ * @brief Reads from packets's buffer
+ */
+char *packet_read_string(t_packet *packet);
+
+/**
+ * @fn     packet_send
+ * @param  packet Packet to send
+ * @param  socket Socket file descriptor to send the packet
+ * @return 0 if sending was successful or -1 if error ocurred
+ * @brief  sends the packet to the given socket
+ */
+int packet_send(t_packet *packet, int socket);
+
+/**
+ * @fn     packet_recieve
+ * @param  socket Socket file descriptor to recieve the packet
+ * @return Recieved packet or NULL if error ocurred
+ * @brief  Blocks until socket recieves a packet and then stores it in packet
+ * pointer which must be destroyed with packet_destroy(1)
+ */
+t_packet *packet_recieve(int socket);
+
+/**
+ * @fn     packet_dup
+ * @param  packet Packet to duplicate
+ * @return A new packet that must be destroyed with packet_destroy(1) or NULL
+ * if error ocurred
+ * @brief  Creates a new packet duplicated from the given packet.
+ */
+t_packet *packet_dup(t_packet *packet);
+
+void dump_packet(t_packet *packet);
+char *packet_read_null_string(t_packet *packet);
+char *packet_read_fixed_string(t_packet *packet, uint32_t length);
+
+#endif
